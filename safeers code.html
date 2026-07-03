@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>AI Study Hub — Functional</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent: #3b82f6;
+            --accent-success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar styling */
+        aside {
+            width: 280px;
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-right: 1px solid #334155;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-zone {
+            border: 2px dashed #475569;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background: #162335;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-item {
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--accent);
+            color: #001;
+        }
+
+        /* Main Content Area */
+        main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .view-panel {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        /* Notes Component */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: var(--bg-secondary);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: var(--text-main);
+            padding: 15px;
+            font-size: 1rem;
+            resize: none;
+        }
+
+        .ai-output {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #334155;
+            height: 300px;
+            overflow-y: auto;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* Video Simulation Component */
+        .video-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .video-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .video-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Quiz Component */
+        .quiz-card {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+
+        .options-list {
+            list-style: none;
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-left: 0;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            background: #334155;
+            margin: 0;
+            padding: 12px;
+            border-radius: 6px;
+            color: var(--text-main);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .option-btn.correct {
+            background: var(--accent-success) !important;
+            color: #042;
+        }
+
+        .option-btn.wrong {
+            background: #ef4444 !important;
+            color: #200;
+        }
+
+        /* Interactive Game Canvas */
+        #gameCanvas {
+            background: #111827;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+            border: 2px solid #475569;
+        }
+
+        .game-instructions {
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        .file-preview {
+            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        img.preview-img {
+            max-width: 100%;
+            max-height: 200px;
+            display: block;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        a.download-link {
+            color: var(--accent);
+            text-decoration: underline;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .notes-grid { grid-template-columns: 1fr; }
+            aside { width: 230px; }
+        }
+
+        @media (max-width: 700px) {
+            body { flex-direction: column; height: auto; }
+            aside { width: 100%; border-right: none; border-bottom: 1px solid #334155; }
+            main { padding: 16px; height: auto; }
+        }
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="logo">🧠 COGNIFY</div>
+
+        <div id="uploadZone" class="upload-zone">
+            <p>📂 Upload Docs / Notes</p>
+            <span style="font-size: 0.8rem; color: var(--text-muted)">TXT, PDF or Images</span>
+            <input type="file" id="fileInput" accept=".txt,.pdf,image/*" />
+            <div id="filePreview" class="file-preview" aria-live="polite"></div>
+        </div>
+
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item active" data-view="notes-view">📝 Workspace & AI Notes</li>
+            <li class="nav-item" data-view="video-view">🎬 AI Video Generator</li>
+            <li class="nav-item" data-view="quiz-view">❓ Flash Quizzes</li>
+            <li class="nav-item" data-view="game-view">🎮 Topic Arcade Game</li>
+        </ul>
+    </aside>
+
+    <main>
+        <!-- Notes Panel -->
+        <div id="notes-view" class="view-panel active">
+            <h2>Workspace & AI Notes</h2>
+            <div class="notes-grid">
+                <div>
+                    <h3>Your Raw Material</h3>
+                    <textarea id="rawNotes" placeholder="Type notes here, paste documents, or upload files from the sidebar..."></textarea>
+                    <button id="generateNotesBtn">✨ Generate Synthesized Notes</button>
+                </div>
+                <div>
+                    <h3>AI Synthesized Output</h3>
+                    <div id="aiNotesOutput" class="ai-output">Your smart structural notes will appear here...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Generator Panel -->
+        <div id="video-view" class="view-panel">
+            <h2>AI Animated Explainer Video</h2>
+            <div class="video-container">
+                <canvas id="videoCanvas" class="video-canvas" width="960" height="540"></canvas>
+                <div class="video-controls">
+                    <button id="playVideoBtn">▶️ Render & Play Video</button>
+                    <button id="stopVideoBtn">⏹️ Stop</button>
+                </div>
+            </div>
+            <p style="color:var(--text-muted)">The video is a simulated canvas animation based on the current topic keywords.</p>
+        </div>
+
+        <!-- Quiz Panel -->
+        <div id="quiz-view" class="view-panel">
+            <h2>Adaptive Knowledge Assessment</h2>
+            <div id="quizCard" class="quiz-card">
+                <h3 id="quizQuestion">Generate your notes first to build a dynamic test!</h3>
+                <ul class="options-list" id="quizOptions"></ul>
+                <div id="quizFeedback" style="margin-top:8px;"></div>
+            </div>
+        </div>
+
+        <!-- Game Panel -->
+        <div id="game-view" class="view-panel">
+            <h2>Topic Mastery Arcade</h2>
+            <canvas id="gameCanvas" width="700" height="400"></canvas>
+            <p class="game-instructions">Use LEFT and RIGHT arrow keys to move. Catch correct concept answers, avoid wrong ones!</p>
+            <p style="color:var(--text-muted); text-align:center; margin-top:8px;">Score updates live while the game runs.</p>
+        </div>
+    </main>
+
+    <script>
+        // Single script: all logic consolidated
+
+        // Core App State
+        let currentTopicKeywords = ["Data Structures", "Algorithms", "Optimization"];
+        let videoInterval = null;
+        let gameInterval = null;
+        let videoFrame = 0;
+
+        // Cached DOM
+        const navMenu = document.getElementById('navMenu');
+        const viewPanels = document.querySelectorAll('.view-panel');
+        const navItems = document.querySelectorAll('.nav-item');
+        const fileInput = document.getElementById('fileInput');
+        const uploadZone = document.getElementById('uploadZone');
+        const filePreview = document.getElementById('filePreview');
+        const rawNotes = document.getElementById('rawNotes');
+        const aiNotesOutput = document.getElementById('aiNotesOutput');
+        const generateNotesBtn = document.getElementById('generateNotesBtn');
+        const playVideoBtn = document.getElementById('playVideoBtn');
+        const stopVideoBtn = document.getElementById('stopVideoBtn');
+
+        // NAV: switching views
+        function switchViewTo(viewId) {
+            viewPanels.forEach(p => p.classList.remove('active'));
+            navItems.forEach(i => i.classList.remove('active'));
+            const panel = document.getElementById(viewId);
+            if (panel) panel.classList.add('active');
+
+            // mark active nav item
+            navItems.forEach(i => {
+                if (i.dataset.view === viewId) i.classList.add('active');
+            });
+
+            // start/stop intervals appropriately
+            if (viewId === 'game-view') {
+                initGame();
+            } else {
+                stopGame();
+            }
+
+            if (viewId === 'video-view') {
+                // nothing auto-started; user triggers play
+            } else {
+                stopVideo();
+            }
+        }
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => switchViewTo(item.dataset.view));
+        });
+
+        // Upload zone wiring (click delegate)
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        // File handling — supports text files, images and PDFs (preview or download link)
+        fileInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            filePreview.innerHTML = '';
+
+            const type = file.type || '';
+            const url = URL.createObjectURL(file);
+
+            if (type.startsWith('image/')) {
+                const img = document.createElement('img');
+                img.src = url;
+                img.className = 'preview-img';
+                img.alt = file.name;
+                filePreview.appendChild(img);
+                // place a marker in rawNotes for context
+                rawNotes.value = `[Uploaded Image: ${file.name}]\n\n` + rawNotes.value;
+            } else if (type === 'application/pdf') {
+                // Provide download/view link (can't reliably read text)
+                const link = document.createElement('a');
+                link.href = url;
+                link.target = '_blank';
+                link.textContent = `Open PDF: ${file.name}`;
+                link.className = 'download-link';
+                filePreview.appendChild(link);
+                rawNotes.value = `[Uploaded PDF: ${file.name}] (preview available)\n\n` + rawNotes.value;
+            } else {
+                // Try to read as text for .txt and other text-like files
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    const text = evt.target.result;
+                    rawNotes.value = `[Uploaded Document: ${file.name}]\n\n` + text;
+                };
+                reader.onerror = function () {
+                    rawNotes.value = `[Uploaded File: ${file.name}] (could not read as text)`;
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // Simple synthetic note generator (no external AI)
+        function generateAINotes() {
+            const input = rawNotes.value || '';
+            if (!input.trim()) {
+                alert("Please add some text or upload a document first!");
+                return;
+            }
+
+            // extract simple long words as keywords
+            const words = input.split(/\s+/)
+                .map(w => w.replace(/[^a-zA-Z]/g, ''))
+                .filter(w => w.length > 5);
+
+            if (words.length >= 3) {
+                currentTopicKeywords = [words[0], words[1], words[2]];
+            } else if (words.length === 2) {
+                currentTopicKeywords = [words[0], words[1], currentTopicKeywords[2]];
+            } else if (words.length === 1) {
+                currentTopicKeywords[0] = words[0];
+            }
+
+            const output = `
+                <h3>📌 Key Structural Summary</h3>
+                <p>Based on your uploaded reference data regarding <strong>${escapeHtml(currentTopicKeywords[0])}</strong>, here is your auto-generated core blueprint:</p>
+                <ul>
+                    <li><strong>Core Concept:</strong> Deep dive integration of ${escapeHtml(currentTopicKeywords[0])} and processing pipelines.</li>
+                    <li><strong>Critical Pattern:</strong> Optimization frameworks leveraging ${escapeHtml(currentTopicKeywords[1])}.</li>
+                    <li><strong>Key Dependency:</strong> Risk mitigation strategies when implementing structural ${escapeHtml(currentTopicKeywords[2])}.</li>
+                </ul>
+                <p style="color:var(--text-muted)"><em>Interactive modules (Video, Quiz, and Game) have been updated to reflect these concepts.</em></p>
+            `;
+            aiNotesOutput.innerHTML = output;
+            buildDynamicQuiz();
+        }
+
+        generateNotesBtn.addEventListener('click', generateAINotes);
+
+        // Simple utility to avoid XSS when injecting strings
+        function escapeHtml(str) {
+            return String(str).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+        }
+
+        // VIDEO: Canvas animation
+        const videoCanvas = document.getElementById('videoCanvas');
+        const vctx = videoCanvas.getContext('2d');
+
+        function playVideo() {
+            stopVideo(); // ensure no dup
+            videoFrame = 0;
+            videoInterval = setInterval(() => {
+                const w = videoCanvas.width;
+                const h = videoCanvas.height;
+                // background
+                vctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim() || '#0f172a';
+                vctx.fillRect(0, 0, w, h);
+
+                // moving circle
+                vctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3b82f6';
+                const x = 80 + (videoFrame % (w - 160));
+                const y = h / 2 + Math.sin(videoFrame * 0.04) * 40;
+                vctx.beginPath();
+                vctx.arc(x, y, 28, 0, Math.PI * 2);
+                vctx.fill();
+
+                // labels
+                vctx.fillStyle = '#ffffff';
+                vctx.font = '22px sans-serif';
+                vctx.fillText(`Visualizing: ${currentTopicKeywords[videoFrame % currentTopicKeywords.length]}`, 40, 60);
+
+                vctx.fillStyle = '#94a3b8';
+                vctx.font = '16px sans-serif';
+                vctx.fillText('AI Explainer (simulated)', 40, h - 40);
+
+                videoFrame++;
+            }, 30);
+        }
+
+        function stopVideo() {
+            if (videoInterval) {
+                clearInterval(videoInterval);
+                videoInterval = null;
+            }
+            // clear canvas
+            vctx.clearRect(0, 0, videoCanvas.width, videoCanvas.height);
+            // draw a neutral background
+            vctx.fillStyle = '#000';
+            vctx.fillRect(0, 0, videoCanvas.width, videoCanvas.height);
+        }
+
+        playVideoBtn.addEventListener('click', playVideo);
+        stopVideoBtn.addEventListener('click', stopVideo);
+
+        // QUIZ: dynamic quiz builder
+        const quizDatabase = [
+            {
+                q: "Which element best describes the absolute foundational pillar of system scaling?",
+                options: ["Inefficient Resource Allocation", "Asynchronous Pipelines", "Manual Data Pipelines"],
+                correct: 1
+            }
+        ];
+
+        function buildDynamicQuiz() {
+            const q = quizDatabase[0];
+            const questionEl = document.getElementById('quizQuestion');
+            const optionsUl = document.getElementById('quizOptions');
+            const feedbackEl = document.getElementById('quizFeedback');
+
+            questionEl.innerText = `Regarding ${currentTopicKeywords[0] || 'your material'}: ${q.q}`;
+            feedbackEl.innerHTML = '';
+            optionsUl.innerHTML = '';
+
+            const dynamicOptions = [
+                currentTopicKeywords[2] || "Manual Frameworks",
+                q.options[1],
+                currentTopicKeywords[1] || "Synchronous Bloat"
+            ];
+
+            dynamicOptions.forEach((opt, idx) => {
+                const li = document.createElement('li');
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.type = 'button';
+                btn.textContent = opt;
+                btn.addEventListener('click', () => {
+                    // reset styles
+                    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+                    if (idx === 1) {
+                        btn.classList.add('correct');
+                        feedbackEl.innerHTML = "<span style='color:var(--accent-success); font-weight:600;'>🎯 Excellent work! Correct.</span>";
+                    } else {
+                        btn.classList.add('wrong');
+                        feedbackEl.innerHTML = "<span style='color:#ef4444; font-weight:600;'>❌ Not quite. Review notes and retry.</span>";
+                    }
+                });
+                li.appendChild(btn);
+                optionsUl.appendChild(li);
+            });
+        }
+
+        // GAME: simple catcher
+        let playerX = 325;
+        let fallingItems = [];
+        let gameScore = 0;
+        let keys = {};
+        const gameCanvas = document.getElementById('gameCanvas');
+        const gctx = gameCanvas.getContext('2d');
+
+        window.addEventListener('keydown', (e) => {
+            if (["ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+            keys[e.code] = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        function initGame() {
+            playerX = (gameCanvas.width - 80) / 2;
+            fallingItems = [];
+            for (let i = 0; i < 6; i++) {
+                fallingItems.push(randomItem(gameCanvas));
+            }
+            gameScore = 0;
+            stopGame();
+            gameInterval = setInterval(updateGame, 1000 / 60);
+        }
+
+        function stopGame() {
+            if (gameInterval) {
+                clearInterval(gameInterval);
+                gameInterval = null;
+            }
+            // clear canvas
+            if (gctx) gctx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+        }
+
+        function randomItem(canvas) {
+            const text = Math.random() > 0.5 ? currentTopicKeywords[Math.floor(Math.random() * currentTopicKeywords.length)] : "Distractor Node";
+            return {
+                x: Math.random() * (canvas.width - 100) + 20,
+                y: -Math.random() * 400,
+                text,
+                isCorrect: currentTopicKeywords.includes(text),
+                speed: 1.5 + Math.random() * 2
+            };
+        }
+
+        function updateGame() {
+            if (!gctx) return;
+            const c = gameCanvas;
+            // controls
+            if (keys['ArrowLeft'] && playerX > 0) playerX -= 7;
+            if (keys['ArrowRight'] && playerX < c.width - 80) playerX += 7;
+
+            // clear
+            gctx.fillStyle = '#111827';
+            gctx.fillRect(0, 0, c.width, c.height);
+
+            // draw player basket
+            gctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3b82f6';
+            gctx.fillRect(playerX, c.height - 36, 80, 20);
+
+            // items
+            fallingItems.forEach(item => {
+                item.y += item.speed;
+                gctx.fillStyle = item.isCorrect ? '#10b981' : '#ef4444';
+                gctx.font = 'bold 14px sans-serif';
+                gctx.fillText(item.text, item.x, item.y);
+
+                // collision
+                const withinY = item.y >= c.height - 50 && item.y <= c.height - 10;
+                const withinX = item.x > playerX - 20 && item.x < playerX + 80;
+                if (withinY && withinX) {
+                    if (item.isCorrect) gameScore += 10;
+                    else gameScore = Math.max(0, gameScore - 5);
+                    // reset item
+                    Object.assign(item, randomItem(c));
+                    item.y = -20;
+                }
+
+                // reset if fallen out
+                if (item.y > c.height + 50) {
+                    Object.assign(item, randomItem(c));
+                }
+            });
+
+            // Score display
+            gctx.fillStyle = '#ffffff';
+            gctx.font = '18px sans-serif';
+            gctx.fillText(`Topic Mastery Score: ${gameScore}`, 20, 30);
+        }
+
+        // helper to build/reset quiz on load
+        buildDynamicQuiz();
+
+        // small helpers: make canvas responsive when container resizes
+        function resizeCanvases() {
+            // For video canvas, adapt to container's aspect ratio while keeping resolution
+            const videoContainer = document.querySelector('.video-container');
+            if (videoContainer && videoCanvas) {
+                const rect = videoContainer.getBoundingClientRect();
+                // pick a resolution scaled down for performance
+                const w = Math.max(640, Math.floor(rect.width));
+                const h = Math.floor(w * 9 / 16);
+                videoCanvas.width = w;
+                videoCanvas.height = h;
+            }
+            if (gameCanvas) {
+                // keep the declared size; scale with CSS if small screens
+                // nothing to change here unless you want dynamic resizing
+            }
+        }
+
+        // run resize on load and on window resize
+        window.addEventListener('load', resizeCanvases);
+        window.addEventListener('resize', resizeCanvases);
+
+        // Provide simple keyboard focus usability: pressing Enter while nav focused navigates
+        navItems.forEach(item => {
+            item.tabIndex = 0;
+            item.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    switchViewTo(item.dataset.view);
+                }
+            });
+        });
+
+        // Initial state: ensure first nav item active
+        switchViewTo('notes-view');
+
+        // Expose some functions for debugging in console if needed
+        window.app = {
+            playVideo,
+            stopVideo,
+            generateAINotes,
+            initGame,
+            stopGame,
+            switchViewTo
+        };
+    </script>
+</body>
+</html>
